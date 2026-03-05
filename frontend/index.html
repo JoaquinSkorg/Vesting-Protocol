@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Boris Protocol</title>
+    <script src="https://unpkg.com/ethers@5.7.2/dist/ethers.umd.min.js" type="application/javascript"></script>
+    <style>
+        :root {
+            --bg: #0d0f14;
+            --surface: #161b27;
+            --border: #252d3d;
+            --accent: #6c63ff;
+            --accent2: #a78bfa;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        header {
+            background: linear-gradient(135deg, #1a1040 0%, #0f172a 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            color: #fff;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent2);
+        }
+
+        #connectBtn {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none;
+            color: #fff;
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+
+        #connectBtn:hover {
+            opacity: .85;
+        }
+
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .wallet-badge {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+        }
+
+        /* ── Network banner ── */
+        #networkBanner {
+            background: #7c2d12;
+            color: #fde68a;
+            text-align: center;
+            padding: 8px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        /* ── Main layout ── */
+        main {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        /* ── Cards ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 1.25rem;
+        }
+
+        /* ── Stats grid ── */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-value.accent {
+            color: var(--accent2);
+        }
+
+        .stat-value.success {
+            color: var(--success);
+        }
+
+        /* ── Schedule ── */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .sched-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .85rem 1rem;
+        }
+
+        .sched-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+        }
+
+        .sched-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-top: 2px;
+            word-break: break-all;
+        }
+
+        /* progress bar */
+        .progress-wrap {
+            margin: 1rem 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width .4s ease;
+        }
+
+        /* ── Badges ── */
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 99px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .badge-green {
+            background: #166534;
+            color: #86efac;
+        }
+
+        .badge-red {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        .badge-yellow {
+            background: #713f12;
+            color: #fde68a;
+        }
+
+        /* ── Forms ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field label {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .field input,
+        .field select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--accent);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+            margin-top: 6px;
+        }
+
+        .checkbox-row input[type=checkbox] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: opacity .2s, transform .1s;
+        }
+
+        .btn:active {
+            transform: scale(.97);
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .btn:hover:not(:disabled) {
+            opacity: .85;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        /* ── Toast ── */
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 12px 18px;
+            border-radius: 10px;
+            max-width: 360px;
+            font-size: 0.875rem;
+            box-shadow: 0 8px 32px #0008;
+            transform: translateY(120%);
+            transition: transform .3s ease;
+            z-index: 999;
+        }
+
+        #toast.show {
+            transform: translateY(0);
+        }
+
+        #toast.ok {
+            border-left: 3px solid var(--success);
+        }
+
+        #toast.err {
+            border-left: 3px solid var(--danger);
+        }
+
+        #toast.info {
+            border-left: 3px solid var(--accent);
+        }
+
+        /* ── Tx link ── */
+        .tx-link {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 0.78rem;
+            color: var(--accent2);
+            text-decoration: none;
+        }
+
+        .tx-link:hover {
+            text-decoration: underline;
+        }
+
+        /* ── No-schedule placeholder ── */
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 2rem 0;
+            font-size: 0.9rem;
+        }
+
+        /* ── Divider ── */
+        hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1.25rem 0;
+        }
+
+        /* ── Owner section ── */
+        #ownerPanel {
+            display: none;
+        }
+
+        #ownerPanel .card {
+            border-color: #3b2a6e;
+        }
+
+        .owner-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 99px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        /* spinner */
+        .spin {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #fff4;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* responsive */
+        @media (max-width: 600px) {
+            header {
+                padding: 0 1rem;
+            }
+
+            .logo-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Network banner -->
+    <div id="networkBanner">
+        ⚠️ Please switch to <strong>Sepolia Testnet</strong> to use Boris Protocol
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">Boris <span>Protocol</span></div>
+        </div>
+        <div id="headerRight">
+            <button id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main>
+
+        <!-- Protocol Stats -->
+        <div class="card">
+            <div class="card-title">Protocol Overview</div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Token</div>
+                    <div class="stat-value">BRS</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Total Supply</div>
+                    <div class="stat-value accent" id="totalSupply">—</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Vester Balance</div>
+                    <div class="stat-value" id="vesterBalance">—</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Your BRS Balance</div>
+                    <div class="stat-value success" id="myBalance">—</div>
+                </div>
+            </div>
+            <div style="margin-top:1rem; display:flex; gap:1rem; flex-wrap:wrap;">
+                <a class="tx-link"
+                    href="https://sepolia.etherscan.io/address/0xf6fb0cb1239f958b5aa338b73ef35ecaeca56704#code"
+                    target="_blank">
+                    ↗ BorisToken on Etherscan
+                </a>
+                <a class="tx-link"
+                    href="https://sepolia.etherscan.io/address/0x8d9d4e77660bc1f61aff8f332daf9abfccd706bb#code"
+                    target="_blank">
+                    ↗ BorisVester on Etherscan
+                </a>
+            </div>
+        </div>
+
+        <!-- My Vesting Schedule -->
+        <div class="card" id="scheduleCard">
+            <div class="card-title">My Vesting Schedule</div>
+            <div id="scheduleContent">
+                <div class="empty">Connect your wallet to view your vesting schedule.</div>
+            </div>
+        </div>
+
+        <!-- Owner Panel -->
+        <div id="ownerPanel">
+            <div class="card">
+                <div class="card-title">
+                    Owner Actions <span class="owner-tag">OWNER</span>
+                </div>
+
+                <!-- Approve step -->
+                <div style="margin-bottom:1.25rem;">
+                    <div style="font-size:0.85rem; color:var(--muted); margin-bottom:.75rem;">
+                        Step 1 — Approve BRS: before adding a beneficiary, approve the vester to pull tokens from your
+                        wallet.
+                    </div>
+                    <div style="display:flex; align-items:center; gap:.75rem; flex-wrap:wrap;">
+                        <div class="field" style="flex:1; min-width:160px;">
+                            <label>Amount to approve (BRS)</label>
+                            <input type="number" id="approveAmount" placeholder="e.g. 100" min="0" step="any" />
+                        </div>
+                        <div style="margin-top:18px;">
+                            <button id="approveBtn" class="btn btn-ghost" onclick="approveBRS()">Approve BRS →</button>
+                        </div>
+                    </div>
+                    <div id="allowanceInfo" style="font-size:0.78rem; color:var(--muted); margin-top:6px;"></div>
+                </div>
+
+                <hr />
+
+                <!-- Add Beneficiary -->
+                <div style="margin-bottom:1.25rem;">
+                    <div style="font-size:0.9rem; font-weight:600; margin-bottom:.85rem;">Step 2 — Add Beneficiary</div>
+                    <div class="form-grid">
+                        <div class="field" style="grid-column: 1 / -1;">
+                            <label>Beneficiary Address</label>
+                            <input type="text" id="bAddr" placeholder="0x..." />
+                        </div>
+                        <div class="field">
+                            <label>Amount (BRS)</label>
+                            <input type="number" id="bAmount" placeholder="e.g. 100" min="0" step="any" />
+                        </div>
+                        <div class="field">
+                            <label>Start Time</label>
+                            <input type="datetime-local" id="bStart" />
+                        </div>
+                        <div class="field">
+                            <label>Cliff (days)</label>
+                            <input type="number" id="bCliff" placeholder="e.g. 30" min="0" step="1" />
+                        </div>
+                        <div class="field">
+                            <label>Duration (days)</label>
+                            <input type="number" id="bDuration" placeholder="e.g. 365" min="1" step="1" />
+                        </div>
+                    </div>
+                    <div class="checkbox-row" style="margin-top:.75rem;">
+                        <input type="checkbox" id="bRevocable" />
+                        <label for="bRevocable">Revocable (owner can cancel this schedule)</label>
+                    </div>
+                    <div class="btn-row">
+                        <button id="addBenBtn" class="btn btn-primary" onclick="addBeneficiary()">Add
+                            Beneficiary</button>
+                    </div>
+                </div>
+
+                <hr />
+
+                <!-- Revoke -->
+                <div>
+                    <div style="font-size:0.9rem; font-weight:600; margin-bottom:.85rem;">Revoke Schedule</div>
+                    <div style="display:flex; gap:.75rem; flex-wrap:wrap; align-items:flex-end;">
+                        <div class="field" style="flex:1; min-width:220px;">
+                            <label>Beneficiary Address to Revoke</label>
+                            <input type="text" id="revokeAddr" placeholder="0x..." />
+                        </div>
+                        <button id="revokeBtn" class="btn btn-danger" onclick="revoke()">Revoke</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <script>
+        // ─────────────────────────────────────────────────────────────────────────
+        // Config
+        // ─────────────────────────────────────────────────────────────────────────
+        const SEPOLIA_CHAIN_ID = 11155111;
+
+        const TOKEN_ADDRESS = "0xf6fb0cb1239f958b5aa338b73ef35ecaeca56704";
+        const VESTER_ADDRESS = "0x8d9d4e77660bc1f61aff8f332daf9abfccd706bb";
+
+        const TOKEN_ABI = [
+            "function name() view returns (string)",
+            "function symbol() view returns (string)",
+            "function decimals() view returns (uint8)",
+            "function totalSupply() view returns (uint256)",
+            "function balanceOf(address) view returns (uint256)",
+            "function transfer(address,uint256) returns (bool)",
+            "function approve(address,uint256) returns (bool)",
+            "function allowance(address,address) view returns (uint256)",
+            "function transferFrom(address,address,uint256) returns (bool)"
+        ];
+
+        const VESTER_ABI = [
+            "function i_token() view returns (address)",
+            "function owner() view returns (address)",
+            "function schedules(address) view returns (uint256 totalAmount, uint256 startTime, uint256 cliff, uint256 duration, uint256 released, bool revocable, bool revoked)",
+            "function vestedAmount(address) view returns (uint256)",
+            "function claimable(address) view returns (uint256)",
+            "function addBeneficiary(address,uint256,uint256,uint256,uint256,bool)",
+            "function claim()",
+            "function revoke(address)"
+        ];
+
+        // ─────────────────────────────────────────────────────────────────────────
+        // State
+        // ─────────────────────────────────────────────────────────────────────────
+        let provider, signer, account;
+        let tokenRead, vesterRead;   // read-only
+        let tokenWrite, vesterWrite; // signed
+
+        // ─────────────────────────────────────────────────────────────────────────
+        // Connect
+        // ─────────────────────────────────────────────────────────────────────────
+        async function connectWallet() {
+            if (!window.ethereum) return toast("MetaMask not found. Please install it.", "err");
+
+            try {
+                await window.ethereum.request({ method: "eth_requestAccounts" });
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                signer = provider.getSigner();
+                account = await signer.getAddress();
+
+                const network = await provider.getNetwork();
+                if (network.chainId !== SEPOLIA_CHAIN_ID) {
+                    document.getElementById("networkBanner").style.display = "block";
+                    try {
+                        // Try switching first; if chain not added, add it with a reliable RPC
+                        try {
+                            await window.ethereum.request({
+                                method: "wallet_switchEthereumChain",
+                                params: [{ chainId: "0xaa36a7" }]
+                            });
+                        } catch (switchErr) {
+                            if (switchErr.code === 4902) {
+                                await window.ethereum.request({
+                                    method: "wallet_addEthereumChain",
+                                    params: [{
+                                        chainId: "0xaa36a7",
+                                        chainName: "Sepolia Testnet",
+                                        nativeCurrency: { name: "SepoliaETH", symbol: "ETH", decimals: 18 },
+                                        rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
+                                        blockExplorerUrls: ["https://sepolia.etherscan.io"]
+                                    }]
+                                });
+                            } else throw switchErr;
+                        }
+                        provider = new ethers.providers.Web3Provider(window.ethereum);
+                        signer = provider.getSigner();
+                        document.getElementById("networkBanner").style.display = "none";
+                    } catch (e) {
+                        return;
+                    }
+                }
+
+                tokenRead = new ethers.Contract(TOKEN_ADDRESS, TOKEN_ABI, provider);
+                vesterRead = new ethers.Contract(VESTER_ADDRESS, VESTER_ABI, provider);
+                tokenWrite = new ethers.Contract(TOKEN_ADDRESS, TOKEN_ABI, signer);
+                vesterWrite = new ethers.Contract(VESTER_ADDRESS, VESTER_ABI, signer);
+
+                // Update header
+                document.getElementById("headerRight").innerHTML = `
+        <div class="wallet-info">
+          <div class="wallet-badge" style="background:#1a2e1a; border-color:#22c55e44;">
+            <span class="dot"></span>
+            <span>Sepolia</span>
+          </div>
+          <div class="wallet-badge">
+            <span>${account.slice(0, 6)}...${account.slice(-4)}</span>
+          </div>
+          <button class="btn btn-ghost" style="padding:7px 14px;font-size:.8rem;" onclick="disconnectWallet()">Disconnect</button>
+        </div>`;
+
+                await refreshAll();
+
+                // Listen for account/chain changes
+                window.ethereum.on("accountsChanged", () => location.reload());
+                window.ethereum.on("chainChanged", () => location.reload());
+
+            } catch (e) {
+                toast(e.message || "Connection failed", "err");
+            }
+        }
+
+        function disconnectWallet() { location.reload(); }
+
+        // ─────────────────────────────────────────────────────────────────────────
+        // Refresh
+        // ─────────────────────────────────────────────────────────────────────────
+        async function refreshAll() {
+            await Promise.all([refreshStats(), refreshSchedule()]);
+        }
+
+        async function refreshStats() {
+            try {
+                const [total, vesterBal, myBal] = await Promise.all([
+                    tokenRead.totalSupply(),
+                    tokenRead.balanceOf(VESTER_ADDRESS),
+                    account ? tokenRead.balanceOf(account) : Promise.resolve(null)
+                ]);
+
+                document.getElementById("totalSupply").textContent = fmt(total) + " BRS";
+                document.getElementById("vesterBalance").textContent = fmt(vesterBal) + " BRS";
+                if (myBal !== null)
+                    document.getElementById("myBalance").textContent = fmt(myBal) + " BRS";
+
+                // Check if owner
+                const owner = await vesterRead.owner();
+                if (account && owner.toLowerCase() === account.toLowerCase()) {
+                    document.getElementById("ownerPanel").style.display = "block";
+                    await refreshAllowance();
+                }
+            } catch (e) {
+                console.error("refreshStats", e);
+            }
+        }
+
+        async function refreshAllowance() {
+            try {
+                const allowance = await tokenRead.allowance(account, VESTER_ADDRESS);
+                document.getElementById("allowanceInfo").textContent =
+                    `Current allowance: ${fmt(allowance)} BRS`;
+            } catch (_) { }
+        }
+
+        async function refreshSchedule() {
+            if (!account) return;
+
+            const el = document.getElementById("scheduleContent");
+
+            try {
+                const [sched, claimableAmt] = await Promise.all([
+                    vesterRead.schedules(account),
+                    vesterRead.claimable(account)
+                ]);
+
+                if (sched.totalAmount.isZero()) {
+                    el.innerHTML = `<div class="empty">No vesting schedule found for your address.</div>`;
+                    return;
+                }
+
+                const total = parseFloat(fmt(sched.totalAmount));
+                const released = parseFloat(fmt(sched.released));
+                const vested = parseFloat(fmt(await vesterRead.vestedAmount(account)));
+                const claimable = parseFloat(fmt(claimableAmt));
+                const pct = total > 0 ? Math.min(100, (vested / total * 100)).toFixed(1) : 0;
+
+                const startDate = new Date(sched.startTime.toNumber() * 1000);
+                const cliffEnd = new Date((sched.startTime.toNumber() + sched.cliff.toNumber()) * 1000);
+                const endDate = new Date((sched.startTime.toNumber() + sched.duration.toNumber()) * 1000);
+
+                const statusBadge = sched.revoked
+                    ? `<span class="badge badge-red">Revoked</span>`
+                    : `<span class="badge badge-green">Active</span>`;
+
+                el.innerHTML = `
+        <div class="schedule-grid">
+          <div class="sched-item">
+            <div class="sched-label">Status</div>
+            <div class="sched-value">${statusBadge}</div>
+          </div>
+          <div class="sched-item">
+            <div class="sched-label">Total Allocated</div>
+            <div class="sched-value">${total.toLocaleString()} BRS</div>
+          </div>
+          <div class="sched-item">
+            <div class="sched-label">Total Vested</div>
+            <div class="sched-value">${vested.toLocaleString()} BRS</div>
+          </div>
+          <div class="sched-item">
+            <div class="sched-label">Already Claimed</div>
+            <div class="sched-value">${released.toLocaleString()} BRS</div>
+          </div>
+          <div class="sched-item">
+            <div class="sched-label">Claimable Now</div>
+            <div class="sched-value" style="color:var(--success)">${claimable.toLocaleString()} BRS</div>
+          </div>
+          <div class="sched-item">
+            <div class="sched-label">Revocable</div>
+            <div class="sched-value">${sched.revocable
+                        ? '<span class="badge badge-yellow">Yes</span>'
+                        : '<span class="badge badge-green">No</span>'}</div>
+          </div>
+          <div class="sched-item">
+            <div class="sched-label">Start Date</div>
+            <div class="sched-value">${startDate.toLocaleDateString()}</div>
+          </div>
+          <div class="sched-item">
+            <div class="sched-label">Cliff End</div>
+            <div class="sched-value">${cliffEnd.toLocaleDateString()}</div>
+          </div>
+          <div class="sched-item">
+            <div class="sched-label">Fully Vested</div>
+            <div class="sched-value">${endDate.toLocaleDateString()}</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Vesting Progress</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+
+        ${!sched.revoked && claimable > 0 ? `
+          <div class="btn-row">
+            <button id="claimBtn" class="btn btn-success" onclick="claim()">
+              Claim ${claimable.toLocaleString()} BRS
+            </button>
+          </div>` : (!sched.revoked ? `
+          <div style="color:var(--muted); font-size:.85rem; margin-top:.5rem;">
+            No tokens available to claim yet. Check back after the cliff period.
+          </div>` : '')}
+      `;
+            } catch (e) {
+                console.error("refreshSchedule", e);
+                el.innerHTML = `<div class="empty">Failed to load schedule. Try refreshing.</div>`;
+            }
+        }
+
+        // ─────────────────────────────────────────────────────────────────────────
+        // Actions
+        // ─────────────────────────────────────────────────────────────────────────
+
+        function setLoading(btnId, loading, label) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.disabled = loading;
+            btn.innerHTML = loading
+                ? `<span class="spin"></span>`
+                : label;
+        }
+
+        async function approveBRS() {
+            if (!signer) return toast("Connect wallet first", "err");
+            const raw = document.getElementById("approveAmount").value;
+            if (!raw || parseFloat(raw) <= 0) return toast("Enter a valid amount", "err");
+
+            const amount = ethers.utils.parseEther(raw);
+            setLoading("approveBtn", true);
+            try {
+                toast("Approving…", "info");
+                const tx = await tokenWrite.approve(VESTER_ADDRESS, amount);
+                toast(`Approval sent — waiting for confirmation…`, "info");
+                await tx.wait();
+                toast("Approval confirmed ✓", "ok");
+                await refreshAllowance();
+            } catch (e) {
+                toast(parseRevert(e), "err");
+            } finally {
+                setLoading("approveBtn", false, "Approve BRS →");
+            }
+        }
+
+        async function addBeneficiary() {
+            if (!signer) return toast("Connect wallet first", "err");
+
+            const addr = document.getElementById("bAddr").value.trim();
+            const amtRaw = document.getElementById("bAmount").value;
+            const startRaw = document.getElementById("bStart").value;
+            const cliffD = parseInt(document.getElementById("bCliff").value) || 0;
+            const durD = parseInt(document.getElementById("bDuration").value) || 0;
+            const revocable = document.getElementById("bRevocable").checked;
+
+            if (!ethers.utils.isAddress(addr)) return toast("Invalid beneficiary address", "err");
+            if (!amtRaw || parseFloat(amtRaw) <= 0) return toast("Enter a valid amount", "err");
+            if (!startRaw) return toast("Select a start date", "err");
+            if (durD <= 0) return toast("Duration must be > 0 days", "err");
+            if (durD <= cliffD) return toast("Duration must be greater than cliff", "err");
+
+            const amount = ethers.utils.parseEther(amtRaw);
+            const startTime = Math.floor(new Date(startRaw).getTime() / 1000);
+            const nowSec = Math.floor(Date.now() / 1000);
+            if (startTime < nowSec) return toast("Start time cannot be in the past", "err");
+            const cliff = cliffD * 86400;
+            const duration = durD * 86400;
+
+            setLoading("addBenBtn", true);
+            try {
+                toast("Sending transaction…", "info");
+                const tx = await vesterWrite.addBeneficiary(addr, amount, startTime, cliff, duration, revocable);
+                toast("Transaction sent — waiting for confirmation…", "info");
+                await tx.wait();
+                toast(`Beneficiary added ✓`, "ok");
+                await refreshAll();
+            } catch (e) {
+                toast(parseRevert(e), "err");
+            } finally {
+                setLoading("addBenBtn", false, "Add Beneficiary");
+            }
+        }
+
+        async function claim() {
+            if (!signer) return toast("Connect wallet first", "err");
+            setLoading("claimBtn", true);
+            try {
+                toast("Claiming…", "info");
+                const tx = await vesterWrite.claim();
+                toast("Claim sent — waiting for confirmation…", "info");
+                await tx.wait();
+                toast("Tokens claimed ✓", "ok");
+                await refreshAll();
+            } catch (e) {
+                toast(parseRevert(e), "err");
+            } finally {
+                setLoading("claimBtn", false, `Claim BRS`);
+            }
+        }
+
+        async function revoke() {
+            if (!signer) return toast("Connect wallet first", "err");
+            const addr = document.getElementById("revokeAddr").value.trim();
+            if (!ethers.utils.isAddress(addr)) return toast("Invalid address", "err");
+
+            setLoading("revokeBtn", true);
+            try {
+                toast("Revoking schedule…", "info");
+                const tx = await vesterWrite.revoke(addr);
+                toast("Revoke sent — waiting for confirmation…", "info");
+                await tx.wait();
+                toast("Schedule revoked ✓", "ok");
+                await refreshAll();
+            } catch (e) {
+                toast(parseRevert(e), "err");
+            } finally {
+                setLoading("revokeBtn", false, "Revoke");
+            }
+        }
+
+        // ─────────────────────────────────────────────────────────────────────────
+        // Helpers
+        // ─────────────────────────────────────────────────────────────────────────
+        function fmt(bn, decimals = 18) {
+            return parseFloat(ethers.utils.formatUnits(bn, decimals)).toLocaleString(undefined, {
+                maximumFractionDigits: 4
+            });
+        }
+
+        let toastTimer;
+        function toast(msg, type = "info") {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.className = `show ${type}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.className = ""; }, 4000);
+        }
+
+        function parseRevert(e) {
+            const msg = e?.reason || e?.data?.message || e?.message || "Transaction failed";
+            // map known custom errors
+            if (msg.includes("BeneficiaryAlreadyExists")) return "Error: Beneficiary already has a schedule";
+            if (msg.includes("NothingToClaim")) return "Error: Nothing to claim yet";
+            if (msg.includes("ScheduleNotRevocable")) return "Error: This schedule is not revocable";
+            if (msg.includes("AlreadyRevoked")) return "Error: Schedule already revoked";
+            if (msg.includes("InvalidDuration")) return "Error: Duration must be > cliff and > 0";
+            if (msg.includes("AmountMustBeMoreThanZero")) return "Error: Amount must be > 0";
+            if (msg.includes("NotABeneficiary")) return "Error: Address has no vesting schedule";
+            if (msg.includes("user rejected")) return "Transaction rejected by user";
+            return msg.length > 120 ? msg.slice(0, 120) + "…" : msg;
+        }
+
+        // Load read-only stats on page load (no wallet needed)
+        window.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const rpc = new ethers.providers.JsonRpcProvider(
+                    "https://ethereum-sepolia-rpc.publicnode.com"
+                );
+                tokenRead = new ethers.Contract(TOKEN_ADDRESS, TOKEN_ABI, rpc);
+                vesterRead = new ethers.Contract(VESTER_ADDRESS, VESTER_ABI, rpc);
+                const [total, vesterBal] = await Promise.all([
+                    tokenRead.totalSupply(),
+                    tokenRead.balanceOf(VESTER_ADDRESS)
+                ]);
+                document.getElementById("totalSupply").textContent = fmt(total) + " BRS";
+                document.getElementById("vesterBalance").textContent = fmt(vesterBal) + " BRS";
+            } catch (_) { }
+        });
+    </script>
+</body>
+
+</html>
